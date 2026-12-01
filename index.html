@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticker Pop – WhatsApp ස්ටිකර්ස්</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe7ff;--ink:#2b1b4d;--card:#fff;--pink:#ff5c9d;--mint:#4fdcae;--sun:#ffd34d;--mute:#6d5f8f;--line:#d9ccf5}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1433;--ink:#f4ecff;--card:#2b2048;--mute:#b3a4d9;--line:#43366b}}
+*{box-sizing:border-box;margin:0}
+body{font-family:Fredoka,"Noto Sans Sinhala","Iskoola Pota",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:96px}
+header{padding:40px 20px 28px;max-width:980px;margin:auto;display:grid;gap:22px;grid-template-columns:1.2fr 1fr;align-items:center}
+h1{font-size:clamp(38px,8vw,68px);line-height:1;font-weight:700;letter-spacing:-1px}
+h1 span{display:inline-block;background:var(--pink);color:#fff;padding:0 14px;border-radius:18px;transform:rotate(-3deg)}
+.sub{margin-top:14px;color:var(--mute);font-size:17px;line-height:1.6;max-width:44ch}
+.gate{background:var(--card);border:3px dashed var(--line);border-radius:28px;padding:22px;text-align:center;position:relative}
+.gate.open{border-color:var(--mint);border-style:solid}
+.gate .ic{font-size:44px}
+.time{font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.gate p{color:var(--mute);font-size:15px;margin-top:4px}
+.bar{height:14px;background:var(--line);border-radius:99px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--sun));border-radius:99px;transition:width 1s linear}
+.gate.open .bar i{background:var(--mint)}
+.tabs{max-width:980px;margin:0 auto;padding:0 20px 14px;display:flex;gap:8px;overflow-x:auto}
+.tabs button{font:inherit;font-size:15px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:980px;margin:auto;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.card{background:var(--card);border-radius:24px;padding:10px 10px 12px;text-align:center;border:2px solid transparent;transition:transform .15s,border-color .15s}
+.card:hover{transform:rotate(-2deg) scale(1.03)}
+.card.added{border-color:var(--mint)}
+.card canvas{width:100%;aspect-ratio:1;display:block;border-radius:16px;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px}
+.card button{font:inherit;font-size:15px;width:100%;margin-top:10px;padding:9px 6px;border:0;border-radius:14px;cursor:pointer;background:var(--pink);color:#fff;font-weight:500}
+.card button.locked{background:var(--line);color:var(--mute)}
+.card.added button{background:var(--mint);color:#143d2f}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pack{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:22px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.pack b{flex:1;font-size:16px;font-weight:500}
+.pack button{font:inherit;font-size:14px;border:0;border-radius:14px;padding:10px 14px;cursor:pointer;font-weight:500}
+.pack .a{background:var(--mint);color:#143d2f}.pack .b{background:var(--sun);color:#3d2f00}
+.pack button:disabled{opacity:.4;cursor:not-allowed}
+.toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-90px);background:var(--pink);color:#fff;padding:12px 20px;border-radius:99px;font-size:15px;transition:transform .3s;z-index:9;max-width:90%;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:30px 20px}
+@media(max-width:700px){header{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status"></div>
+<header>
+  <div>
+    <h1>Sticker <span>Pop!</span></h1>
+    <p class="sub">WhatsApp වලට ලස්සන කියුට් ස්ටිකර්ස් ගොඩක්. වෙබ් එකට ආවට පස්සේ පැයක් ගියාම ස්ටිකර්ස් ඇඩ් කරගන්න පුළුවන්.</p>
+  </div>
+  <div class="gate" id="gate">
+    <div class="ic" id="gIc">⏳</div>
+    <div class="time" id="gTime">60:00</div>
+    <p id="gMsg">ඇඩ් කරගන්න තව ටිකක් ඉන්න</p>
+    <div class="bar"><i id="gBar"></i></div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="වර්ග"></nav>
+<main id="grid"></main>
+
+<footer>ස්ටිකර් එක 512×512 WebP එකක් විදියට සේව් වෙනවා. WhatsApp ස්ටිකර් මේකර් app එකකට දාලත් පාවිච්චි කරන්න පුළුවන්.</footer>
+
+<div class="pack">
+  <b id="packTxt">මගේ Pack: 0</b>
+  <button class="b" id="dlBtn" disabled>Download</button>
+  <button class="a" id="shBtn" disabled>WhatsApp</button>
+</div>
+
+<script>
+// ===== සැකසුම්: පැයක් = 60 * 60 * 1000. ටෙස්ට් කරන්න නම් 10 * 1000 දාන්න =====
+var WAIT = 60 * 60 * 1000;
+
+var S = [
+ // [emoji, caption, category]
+ ['🐱','මියාව්!','සතුන්'],['🐶','හූව් හූව්','සතුන්'],['🐰','කියුට්','සතුන්'],['🐼','පැන්ඩා','සතුන්'],
+ ['🦊','තුරු තුරු','සතුන්'],['🐻','බෙයාර් හග්','සතුන්'],['🐸','රිබිට්','සතුන්'],['🐥','පිව් පිව්','සතුන්'],
+ ['🦄','මැජික්','සතුන්'],['🐧','බ්‍රර්ර්','සතුන්'],['🐨','නිදිමතයි','සතුන්'],['🐷','ඔයින්ක්','සතුන්'],
+ ['😍','ආදරෙයි','හැඟීම්'],['🥺','ප්ලීස්','හැඟීම්'],['😂','හහ්හ්හ්','හැඟීම්'],['😭','අඬනවා','හැඟීම්'],
+ ['😎','කූල්','හැඟීම්'],['🥰','ලව් යූ','හැඟීම්'],['😴','ZZZ','හැඟීම්'],['🤯','වාව්!','හැඟීම්'],
+ ['😡','තරහයි','හැඟීම්'],['🤗','හග්','හැඟීම්'],['😘','උම්මා','හැඟීම්'],['🙈','ෂයි','හැඟීම්'],
+ ['🍕','පීසා','කෑම'],['🍩','ඩෝනට්','කෑම'],['🍦','අයිස්ක්‍රීම්','කෑම'],['🍓','බෙරි','කෑම'],
+ ['🧋','බබල් ටී','කෑම'],['🍔','බර්ගර්','කෑම'],['🍉','ටෝක්','කෑම'],['🍪','කුකී','කෑම'],
+ ['🌈','රේන්බෝ','වයිබ්'],['⭐','ස්ටාර්','වයිබ්'],['💖','හාර්ට්','වයිබ්'],['🌸','මල්','වයිබ්'],
+ ['☁️','වලාකුළු','වයිබ්'],['🔥','ෆයර්','වයිබ්'],['👑','රැජින','වයිබ්'],['✨','ෂයින්','වයිබ්'],
+ ['👍','හරි','වචන'],['🙏','ස්තූතියි','වචන'],['👋','හායි!','වචන'],['🎉','සුබ පැතුම්','වචන'],
+ ['🌙','රාත්‍රී සුබ','වචන'],['☀️','සුභ උදෑසනක්','වචන'],['💪','ෆයිට්!','වචන'],['🤝','ඩීල්','වචන']
+];
+var CATS = ['සියල්ල'].concat(S.map(function(s){return s[2]}).filter(function(v,i,a){return a.indexOf(v)===i}));
+var HUES = ['#ff3d8b','#7c4dff','#00a884','#ff7a00','#e0245e','#2b7cff'];
+
+// ===== localStorage (fail වුණොත් memory) =====
+var mem = {};
+function get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}
+
+var first = parseInt(get('sp_first'),10);
+if(!first){first = Date.now(); set('sp_first', first);}
+var pack = [];
+try{pack = JSON.parse(get('sp_pack')||'[]')}catch(e){}
+
+// ===== ස්ටිකර් එක අඳිනවා (සුදු දාර සහිත) =====
+var FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+function draw(c, i){
+  var e=S[i][0], t=S[i][1], ctx=c.getContext('2d');
+  c.width=c.height=512; ctx.clearRect(0,0,512,512);
+  var o=document.createElement('canvas'); o.width=o.height=512;
+  var x=o.getContext('2d');
+  x.font='290px '+FONT; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText(e,256,200);
+  x.globalCompositeOperation='source-in'; x.fillStyle='#fff'; x.fillRect(0,0,512,512);
+  [16,9].forEach(function(r){
+    for(var a=0;a<Math.PI*2;a+=Math.PI/14) ctx.drawImage(o,Math.cos(a)*r,Math.sin(a)*r);
+  });
+  ctx.font='290px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(e,256,200);
+  ctx.font='700 62px Fredoka,"Noto Sans Sinhala","Iskoola Pota",sans-serif';
+  ctx.lineJoin='round'; ctx.lineWidth=22; ctx.strokeStyle='#fff';
+  ctx.strokeText(t,256,432,460);
+  ctx.fillStyle=HUES[i%HUES.length]; ctx.fillText(t,256,432,460);
+}
+function blob(i){
+  return new Promise(function(res){
+    var c=document.createElement('canvas'); draw(c,i);
+    c.toBlob(function(b){
+      if(b&&b.type==='image/webp') return res(b);
+      c.toBlob(res,'image/png');
+    },'image/webp',0.95);
+  });
+}
+function fileOf(b,i){return new File([b], 'sticker-'+(i+1)+(b.type==='image/webp'?'.webp':'.png'), {type:b.type});}
+
+// ===== UI =====
+var grid=document.getElementById('grid'), cur='සියල්ල';
+function unlocked(){return Date.now()-first>=WAIT}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},2600)}
+function left(){return Math.max(0,WAIT-(Date.now()-first))}
+function fmt(ms){var s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;
+  return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+
+function render(){
+  grid.innerHTML='';
+  S.forEach(function(s,i){
+    if(cur!=='සියල්ල'&&s[2]!==cur) return;
+    var d=document.createElement('div'); d.className='card'+(pack.indexOf(i)>-1?' added':'');
+    var c=document.createElement('canvas'); c.setAttribute('role','img'); c.setAttribute('aria-label',s[1]); draw(c,i);
+    var b=document.createElement('button'); d.appendChild(c); d.appendChild(b);
+    b.onclick=function(){toggle(i)}; d._b=b; d._i=i; grid.appendChild(d);
+  });
+  paint();
+}
+function paint(){
+  var ok=unlocked();
+  [].forEach.call(grid.children,function(d){
+    var on=pack.indexOf(d._i)>-1;
+    d.classList.toggle('added',on);
+    d._b.className=ok?'':'locked';
+    d._b.textContent=!ok?'🔒 පැයකට පස්සේ':on?'✓ ඇඩ් වුණා':'＋ ඇඩ් කරන්න';
+  });
+  document.getElementById('packTxt').textContent='මගේ Pack: '+pack.length;
+  document.getElementById('dlBtn').disabled=document.getElementById('shBtn').disabled=!pack.length;
+}
+function toggle(i){
+  if(!unlocked()){toast('තව '+fmt(left())+'ක් ඉන්න – ඊට පස්සේ ඇඩ් කරන්න පුළුවන් 💜');return}
+  var k=pack.indexOf(i); k>-1?pack.splice(k,1):pack.push(i);
+  set('sp_pack',JSON.stringify(pack)); paint();
+}
+function tick(){
+  var l=left(), g=document.getElementById('gate'), ok=l===0;
+  g.classList.toggle('open',ok);
+  document.getElementById('gIc').textContent=ok?'🎉':'⏳';
+  document.getElementById('gTime').textContent=ok?'විවෘතයි!':fmt(l);
+  document.getElementById('gMsg').textContent=ok?'දැන් ඕන ස්ටිකර්ස් ඇඩ් කරගන්න':'ඇඩ් කරගන්න තව ටිකක් ඉන්න';
+  document.getElementById('gBar').style.width=Math.min(100,(WAIT-l)/WAIT*100)+'%';
+  if(ok&&!tick.done){tick.done=1;paint();if(Date.now()-first-WAIT<3000)toast('ස්ටිකර්ස් අන්ලොක් වුණා! 🎉')}
+}
+document.getElementById('tabs').innerHTML=CATS.map(function(c,i){return '<button class="'+(i?'':'on')+'">'+c+'</button>'}).join('');
+document.getElementById('tabs').onclick=function(e){
+  if(e.target.tagName!=='BUTTON')return;
+  [].forEach.call(this.children,function(b){b.classList.remove('on')}); e.target.classList.add('on');
+  cur=e.target.textContent; render();
+};
+
+// ===== Download / WhatsApp =====
+document.getElementById('dlBtn').onclick=async function(){
+  for(var k=0;k<pack.length;k++){
+    var b=await blob(pack[k]), a=document.createElement('a');
+    a.href=URL.createObjectURL(b); a.download=fileOf(b,pack[k]).name; a.click();
+    await new Promise(function(r){setTimeout(r,350)});
+  }
+  toast('ඩවුන්ලෝඩ් වුණා ✓');
+};
+document.getElementById('shBtn').onclick=async function(){
+  var files=[]; for(var k=0;k<pack.length;k++) files.push(fileOf(await blob(pack[k]),pack[k]));
+  if(navigator.canShare&&navigator.canShare({files:files})){
+    try{await navigator.share({files:files,text:'Sticker Pop 💜'});return}catch(e){if(e.name==='AbortError')return}
+  }
+  toast('Share කරන්න බැරි උපාංගයක්. Download කරලා WhatsApp එකෙන් යවන්න.');
+};
+
+render(); tick(); setInterval(tick,1000);
+</script>
+</body>
+</html>
